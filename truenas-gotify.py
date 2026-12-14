@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 import os
 import sys
-from aiohttp import web
-from aiohttp import ClientSession
+
+from aiohttp import ClientSession, web
 
 # The url the alerts should be forwarded to.
 # Format: http[s]://{host}:{port}/
@@ -23,7 +23,7 @@ PORT = 31662
 # SECURITY: Consider disabling verification of the
 # certificate is highly insecure as it allows for mitm attacks to
 # intercept messages and even the secret Gotify Token
-VERIFY_CERT = not os.environ.get("VERIFY_CERT", "true").lower() in ("false", "no", "n")
+VERIFY_CERT = os.environ.get("VERIFY_CERT", "true").lower() not in ("false", "no", "n")
 
 
 
@@ -76,13 +76,13 @@ async def send_gotify_message(message, token, title=None, priority=None):
 
 if __name__ == "__main__":
     # Check if env variables are set
-    if GOTIFY_BASEURL == None:
+    if GOTIFY_BASEURL is None:
         sys.exit("Set Gotify Endpoint via 'GOTIFY_URL=http[s]://{host}:{port}/'!")
-    if GOTIFY_TOKEN == None:
+    if GOTIFY_TOKEN is None:
         sys.exit("Set Gotify App Token via 'GOTIFY_TOKEN={token}'!")
 
     # Add /message to the url
-    if not "message" in GOTIFY_BASEURL:
+    if "message" not in GOTIFY_BASEURL:
         if not GOTIFY_BASEURL[-1] == "/":
             GOTIFY_BASEURL += "/"
         GOTIFY_BASEURL += "message"
